@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>청년 일자리 통합 플랫폼 — 프로토타입</title>
+<style>
+  :root{
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#0f172a; /* dark blue-gray */
+    --primary:#0b74de; /* primary blue */
+    --success:#16a34a;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+    --shadow: 0 6px 18px rgba(15,23,42,0.08);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background: linear-gradient(180deg,#eef3fb 0%,var(--bg) 100%);
+    color:var(--accent);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+  }
+
+  .wrap{
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    gap:22px;
+    grid-template-columns: 1fr 360px;
+    align-items:start;
+  }
+
+  header{
+    grid-column:1 / -1;
+    display:flex;
+    gap:18px;
+    align-items:center;
+  }
+  .brand{
+    background:linear-gradient(90deg,var(--primary),#0b9df0);
+    color:white;
+    padding:12px 16px;
+    border-radius:10px;
+    font-weight:700;
+    box-shadow:var(--shadow);
+  }
+  header .search{
+    flex:1;
+    display:flex;
+    gap:10px;
+    align-items:center;
+  }
+  .search input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid #e6eef8;
+    background:white;
+    outline:none;
+    font-size:14px;
+  }
+
+  main{
+    background:transparent;
+    padding:0;
+  }
+
+  /* left column content */
+  .panel{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:var(--shadow);
+  }
+  .panel h3{
+    margin:0 0 12px 0;
+    font-size:16px;
+  }
+  .grid-2{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:12px;
+  }
+
+  /* Quick profile card */
+  .profile{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .avatar{
+    width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b3a67;
+    font-size:20px;
+  }
+  .pinfo small{color:var(--muted);display:block}
+  .skills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{background:#f1f5f9;padding:6px 8px;border-radius:999px;font-size:12px;color:var(--muted)}
+
+  /* job recommendations */
+  .job{
+    border-left:4px solid rgba(11,116,222,0.12);
+    padding:12px;
+    border-radius:8px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    align-items:center;
+  }
+  .job .meta{flex:1}
+  .job h4{margin:0;font-size:15px}
+  .job small{color:var(--muted)}
+  .job .badge{background:#eef2ff;padding:6px 8px;border-radius:8px;font-weight:600;color:#0b55c6}
+
+  /* portfolio table */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  th,td{padding:10px;text-align:left;border-bottom:1px solid #f1f5f9}
+  th{font-weight:600;color:var(--muted);font-size:13px}
+
+  /* sidebar */
+  aside .card{
+    margin-bottom:12px;
+  }
+  .subscribe{
+    display:flex;flex-direction:column;gap:8px;
+  }
+  .btn{
+    display:inline-block;padding:10px 14px;border-radius:10px;background:var(--primary);color:white;font-weight:700;border:none;cursor:pointer;
+  }
+  .btn.outline{background:transparent;border:1px solid #dbeafe;color:var(--primary)}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* responsive */
+  @media (max-width:980px){
+    .wrap{grid-template-columns:1fr; padding:18px}
+    aside{order:2}
+  }
+
+  /* small util */
+  .row{display:flex;gap:8px;align-items:center}
+  .divider{height:1px;background:#f1f5f9;margin:12px 0;border-radius:2px}
+  .hint{font-size:13px;color:var(--muted)}
+  .pill{padding:6px 8px;border-radius:999px;background:#f8fafc;font-weight:600;font-size:13px}
+  .mini{font-size:12px;color:var(--muted)}
+  .center{text-align:center}
+
+  /* search results */
+  .results-list{display:flex;flex-direction:column;gap:8px}
+  .module{
+    padding:12px;border-radius:8px;background:linear-gradient(180deg,#ffffff,#fbfdff);
+    border:1px solid #eef6ff;
+  }
+
+  /* tiny footer */
+  footer{grid-column:1 / -1;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">YouthWorks</div>
+      <div class="search">
+        <input id="globalSearch" placeholder="직무·기술·지역을 입력하세요 (예: PPT, 데이터, 디자인, 통영)" />
+        <button class="btn outline" onclick="quickSearch()">검색</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn" onclick="openMatchModal()">맞춤매칭 받기</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- PROFILE & MATCH -->
+      <section class="panel" id="profilePanel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="display:flex;gap:12px;align-items:center">
+            <div class="avatar" id="avatarTxt">가경</div>
+            <div class="pinfo">
+              <div style="font-weight:800;font-size:16px" id="userName">가경</div>
+              <small id="userTag">전공: 디자인 · 기초편집 가능 · 근무가능시간: 주 20시간</small>
+              <div class="skills" id="skillList">
+                <!-- chips -->
+              </div>
+            </div>
+          </div>
+          <div class="pill">레벨: 브론즈</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="grid-2">
+          <div>
+            <h3>추천 프로젝트</h3>
+            <div id="recommendations" style="display:grid;gap:8px">
+              <!-- job cards populated by JS -->
+            </div>
+          </div>
+
+          <div>
+            <h3>요약 대시보드</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="module">
+                <div class="row" style="justify-content:space-between">
+                  <div><strong id="activeJobs">3</strong><div class="mini">활성 프로젝트</div></div>
+                  <div><strong id="monthEarnings">₩0</strong><div class="mini">이번달 예상수익</div></div>
+                </div>
+              </div>
+
+              <div class="module">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div>
+                    <div class="mini">포트폴리오 항목</div>
+                    <strong id="portfolioCount">0</strong>
+                  </div>
+                  <div>
+                    <button class="btn outline" onclick="openAddPortfolio()">새 포트폴리오 추가</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="module">
+                <div class="mini">구독형 소득안전장치</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button class="btn" onclick="subscribePlan()">구독 시작</button>
+                  <button class="btn outline" onclick="simulatePayout()">결손 시 시뮬</button>
+                </div>
+                <div class="hint" style="margin-top:8px">구독자는 프로젝트 취소·질병 시 플랫폼에서 최소소득을 보조합니다.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PORTFOLIO -->
+      <section class="panel" id="portfolioPanel" style="margin-top:12px">
+        <h3>경력 포트폴리오</h3>
+        <div class="divider"></div>
+        <table>
+          <thead>
+            <tr><th>제목</th><th>역할/기술</th><th>기간</th><th>성과(금액)</th><th></th></tr>
+          </thead>
+          <tbody id="portfolioTable">
+            <!-- JS -->
+          </tbody>
+        </table>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn outline" onclick="exportPortfolio()">포트폴리오 내보내기 (JSON)</button>
+        </div>
+      </section>
+
+      <!-- EDUCATION AND REGIONAL -->
+      <section class="panel" style="margin-top:12px">
+        <h3>실용 교육 (짧고 실전형)</h3>
+        <div class="divider"></div>
+        <div id="courses" style="display:grid;gap:8px">
+          <!-- courses -->
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+          <div class="mini">수강 후 추천 프로젝트의 평균 단가가 증가합니다.</div>
+          <button class="btn" onclick="openCourseDetail()">교육 더보기</button>
+        </div>
+
+        <div class="divider" style="margin-top:16px"></div>
+
+        <h3>지역 파트너</h3>
+        <div class="hint">지역 기반 연결로 지역 소상공인/기관과 매칭됩니다.</div>
+        <div id="partners" style="margin-top:10px;display:grid;gap:8px"></div>
+      </section>
+    </main>
+
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="panel card">
+        <h3>빠른 매칭</h3>
+        <div class="divider"></div>
+        <form id="matchForm" onsubmit="event.preventDefault(); runMatch();">
+          <label class="mini">전공/직무</label>
+          <input id="major" placeholder="예: 디자인, 데이터, 영상" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef6ff;margin-bottom:8px" />
+          <label class="mini">기술(콤마로 구분)</label>
+          <input id="skillsInput" placeholder="예: PPT,포토샵,엑셀,SNS" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef6ff;margin-bottom:8px" />
+          <label class="mini">일 가능 시간(주)</label>
+          <input id="hours" type="number" min="1" max="80" value="20" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef6ff;margin-bottom:8px" />
+          <label class="mini">선호 지역</label>
+          <input id="region" placeholder="예: 통영, 서울 강남" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef6ff;margin-bottom:8px" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+            <button class="btn outline" onclick="loadSampleProfile()">샘플 불러오기</button>
+            <button class="btn" type="submit">매칭 시작</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel card">
+        <h3>수익 모델 시뮬레이터</h3>
+        <div class="divider"></div>
+        <div class="mini">프로젝트 단가(₩)</div>
+        <input id="projPrice" type="number" value="150000" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef6ff;margin-bottom:8px" />
+        <div class="mini">한달 평균 프로젝트 수</div>
+        <input id="projCount" type="number" value="3" style="width:100%;padding:10px;border-radius:8px;border:1px solid #eef6ff;margin-bottom:8px" />
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" onclick="calcEarnings()">예상수익 계산</button>
+        </div>
+        <div class="hint" style="margin-top:10px">플랫폼 수수료(예: 5~10%)는 기업부담 또는 플랫폼부담 조정 가능.</div>
+      </div>
+
+      <div class="panel card">
+        <h3>알림</h3>
+        <div class="divider"></div>
+        <div id="alerts" class="muted">새 알림이 없습니다.</div>
+      </div>
+    </aside>
+
+    <footer>
+      © YouthWorks Prototype — 모의창업용 데모 페이지. 실제 서비스는 추가 검증·보안·법적검토 필요.
+    </footer>
+  </div>
+
+<script>
+/* ---------------------------
+   간단한 데이터 모델(로컬 샘플)
+   ---------------------------*/
+const sampleJobs = [
+  {id:1, title:"SNS 홍보 카드뉴스 제작 (2일)", skills:["SNS","PPT","디자인"], region:"통영", price:70000, durationDays:2},
+  {id:2, title:"데이터 정리 및 시각화 (엑셀, 파이썬 가능자)", skills:["엑셀","데이터","파이썬"], region:"서울", price:150000, durationDays:7},
+  {id:3, title:"PPT 대외활동 발표자료 제작", skills:["PPT","디자인"], region:"온라인", price:100000, durationDays:3},
+  {id:4, title:"로컬 소상공인 포스터 제작", skills:["포토샵","디자인"], region:"통영", price:120000, durationDays:5},
+  {id:5, title:"짧은 영상 편집(틱톡용)", skills:["영상","편집"], region:"부산", price:90000, durationDays:2}
+];
+
+const sampleCourses = [
+  {id:'c1', title:"초간단 PPT 프로페셔널 (2시간)", price:12000, benefit:0.08, tags:["PPT","디자인"]},
+  {id:'c2', title:"SNS 성과 올리는 카드뉴스 제작", price:15000, benefit:0.10, tags:["SNS","디자인"]},
+  {id:'c3', title:"엑셀/구글시트 실전(데이터 정리)", price:18000, benefit:0.12, tags:["엑셀","데이터"]},
+  {id:'c4', title:"1일 만에 배우는 영상 편집 기본", price:20000, benefit:0.09, tags:["영상","편집"]}
+];
+
+const samplePartners = [
+  {name:"통영청년지원센터", type:"공공 기관", region:"통영", contact:"055-123-4567"},
+  {name:"통영 소상공인 연합", type:"소상공인", region:"통영", contact:"055-234-5678"},
+  {name:"디자인아뜰리에", type:"교육기관", region:"부산", contact:"051-345-6789"}
+];
+
+/* local state */
+let userProfile = {
+  name:"가경",
+  major:"디자인",
+  skills:["PPT","포토샵"],
+  hoursPerWeek:20,
+  region:"통영",
+  portfolio: [],
+  subscription: {active:false, plan:"basic", monthly:5000}
+};
+
+/* ---------------------------
+   초기화: UI 렌더링
+   ---------------------------*/
+function init(){
+  document.getElementById('userName').innerText = userProfile.name;
+  document.getElementById('avatarTxt').innerText = userProfile.name.slice(0,2);
+  document.getElementById('userTag').innerText = `전공: ${userProfile.major} · 근무가능시간: 주 ${userProfile.hoursPerWeek}시간`;
+  renderSkills();
+  renderRecommendations(sampleJobs.slice(0,3));
+  renderCourses();
+  renderPartners();
+  renderPortfolio();
+  updateDashboard();
+}
+function renderSkills(){
+  const box = document.getElementById('skillList');
+  box.innerHTML = '';
+  userProfile.skills.forEach(s=>{
+    const el = document.createElement('div');
+    el.className='chip';
+    el.innerText = s;
+    box.appendChild(el);
+  });
+}
+
+/* ---------------------------
+   추천 매칭 알고리즘 (간단 가중치)
+   ---------------------------*/
+function runMatch(){
+  const major = document.getElementById('major').value.trim() || userProfile.major;
+  const skills = (document.getElementById('skillsInput').value || userProfile.skills.join(',')).split(',').map(s=>s.trim()).filter(Boolean);
+  const hours = Number(document.getElementById('hours').value) || userProfile.hoursPerWeek;
+  const region = document.getElementById('region').value.trim() || userProfile.region;
+
+  // 가중치 점수 계산
+  const scored = sampleJobs.map(job=>{
+    let score = 0;
+    // skills match
+    const matchSkills = skills.filter(sk => job.skills.map(js=>js.toLowerCase()).includes(sk.toLowerCase())).length;
+    score += matchSkills * 30;
+    // region proximity (간단비교)
+    if(job.region && region && job.region.includes(region)) score += 20;
+    if(job.title.toLowerCase().includes(major.toLowerCase())) score += 10;
+    // 시간 가용성 고려(짧은 duration 선호)
+    score += Math.max(0, 15 - job.durationDays);
+    return {...job,score};
+  }).sort((a,b)=>b.score - a.score);
+
+  renderRecommendations(scored.slice(0,5));
+  toast('매칭이 완료되었습니다. 추천된 프로젝트를 확인하세요.');
+}
+
+/* render functions */
+function renderRecommendations(list){
+  const box = document.getElementById('recommendations');
+  box.innerHTML = '';
+  list.forEach(job=>{
+    const d = document.createElement('div');
+    d.className='job';
+    d.innerHTML = `<div class="meta">
+      <h4>${job.title}</h4>
+      <small>${job.skills.join(' · ')} · ${job.region} · ${job.durationDays}일</small>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <div class="badge">₩${numberWithCommas(job.price)}</div>
+      <div style="display:flex;gap:6px">
+        <button class="btn outline" onclick='saveToPortfolio(${JSON.stringify(job).replaceAll("'", "\\'")})'>포트폴리오로 추가</button>
+        <button class="btn" onclick='acceptJob(${job.id})'>수락</button>
+      </div>
+    </div>`;
+    box.appendChild(d);
+  });
+}
+
+/* accept job => adds to portfolio as a record (simulated) */
+function acceptJob(id){
+  const job = sampleJobs.find(j=>j.id===id);
+  if(!job) return;
+  const entry = {
+    id:Date.now(),
+    title:job.title,
+    role: job.skills.join(', '),
+    duration: job.durationDays + '일',
+    earnings: job.price,
+    date: new Date().toLocaleDateString()
+  };
+  userProfile.portfolio.push(entry);
+  toast('프로젝트가 포트폴리오에 추가되었습니다.');
+  renderPortfolio();
+  updateDashboard();
+}
+
+/* save_to_portfolio from recommendation */
+function saveToPortfolio(job){
+  const entry = {
+    id:Date.now(),
+    title: job.title + ' (샘플)',
+    role: job.skills.join(', '),
+    duration: job.durationDays + '일',
+    earnings: job.price,
+    date: new Date().toLocaleDateString()
+  };
+  userProfile.portfolio.push(entry);
+  renderPortfolio();
+  updateDashboard();
+}
+
+/* portfolio render */
+function renderPortfolio(){
+  const tbody = document.getElementById('portfolioTable');
+  tbody.innerHTML = '';
+  userProfile.portfolio.forEach(p=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(p.title)}</td><td>${escapeHtml(p.role)}</td><td>${p.duration}</td><td>₩${numberWithCommas(p.earnings)}</td>
+      <td style="text-align:right"><button class="btn outline" onclick='removePortfolio(${p.id})'>삭제</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('portfolioCount').innerText = userProfile.portfolio.length;
+}
+
+/* remove portfolio item */
+function removePortfolio(id){
+  userProfile.portfolio = userProfile.portfolio.filter(p=>p.id!==id);
+  renderPortfolio();
+  updateDashboard();
+}
+
+/* export portfolio */
+function exportPortfolio(){
+  const blob = new Blob([JSON.stringify(userProfile.portfolio, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'portfolio.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* courses & partners render */
+function renderCourses(){
+  const box = document.getElementById('courses');
+  box.innerHTML = '';
+  sampleCourses.forEach(c=>{
+    const item = document.createElement('div');
+    item.className='module';
+    item.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <strong>${c.title}</strong>
+        <div class="mini">${c.tags.join(' · ')}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-weight:800">₩${numberWithCommas(c.price)}</div>
+        <div class="mini">평균 단가 ↑ ${Math.round(c.benefit*100)}%</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn outline" onclick='previewCourse("${c.id}")'>미리보기</button>
+      <button class="btn" onclick='buyCourse("${c.id}")'>수강신청</button>
+    </div>`;
+    box.appendChild(item);
+  });
+}
+function renderPartners(){
+  const box = document.getElementById('partners');
+  box.innerHTML = '';
+  samplePartners.forEach(p=>{
+    const el = document.createElement('div');
+    el.className='module';
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <strong>${p.name}</strong>
+        <div class="mini">${p.type} · ${p.region}</div>
+      </div>
+      <div class="mini">${p.contact}</div>
+    </div>`;
+    box.appendChild(el);
+  });
+}
+
+/* ---------------------------
+   구독형 소득안전장치(시뮬레이션)
+   ---------------------------*/
+function subscribePlan(){
+  if(userProfile.subscription.active){
+    toast('이미 구독 중입니다.');
+    return;
+  }
+  const ok = confirm('월 ₩5,000의 기본 플랜에 가입하시겠습니까? (모의 시뮬레이션)');
+  if(!ok) return;
+  userProfile.subscription = {active:true, plan:'basic', monthly:5000};
+  toast('구독이 활성화 되었습니다. (모의)');
+  updateDashboard();
+}
+function simulatePayout(){
+  const loss = prompt('예상 손실 금액(₩)을 입력하세요 (예: 100000):','100000');
+  if(!loss) return;
+  const lossNum = Number(loss);
+  // 간단 룰: 구독자는 손실의 50% 또는 월평균 수입의 80% 중 작은쪽을 보조(모의)
+  const monthlyEarnings = estimateMonthlyEarnings();
+  const payout = Math.min(Math.round(lossNum*0.5), Math.round(monthlyEarnings*0.8));
+  alert(`모의 보조금: ₩${numberWithCommas(payout)} (월평균수입 기준)`);
+}
+
+/* earnings calc */
+function calcEarnings(){
+  const price = Number(document.getElementById('projPrice').value) || 0;
+  const count = Number(document.getElementById('projCount').value) || 0;
+  const feePercent = 0.08; // 플랫폼 수수료 모의
+  const gross = price * count;
+  const fee = Math.round(gross * feePercent);
+  const net = gross - fee;
+  document.getElementById('monthEarnings').innerText = `₩${numberWithCommas(net)}`;
+  document.getElementById('activeJobs').innerText = `${count}`;
+  toast('수익 시뮬레이션이 업데이트되었습니다.');
+}
+
+/* estimate from portfolio */
+function estimateMonthlyEarnings(){
+  // 간단: 최근 포트폴리오의 평균 금액 * 3
+  if(userProfile.portfolio.length===0) return 0;
+  const avg = Math.round(userProfile.portfolio.reduce((s,p)=>s+(p.earnings||0),0)/userProfile.portfolio.length);
+  return avg * 3;
+}
+
+/* ---------------------------
+   교육 구매 & benefit 적용
+   ---------------------------*/
+function buyCourse(id){
+  const course = sampleCourses.find(c=>c.id===id);
+  if(!course) return;
+  const ok = confirm(`${course.title} 을(를) ₩${numberWithCommas(course.price)}에 수강하시겠습니까? (모의결제)`);
+  if(!ok) return;
+  // 간단 효과: 사용자 스킬에 태그 추가, 추후 매칭 시 가격 상승(시뮬)
+  course.tags.forEach(t=> {
+    if(!userProfile.skills.includes(t)) userProfile.skills.push(t);
+  });
+  toast('수강이 완료되었습니다. 스킬에 반영되었습니다.');
+  renderSkills();
+}
+
+/* course preview */
+function previewCourse(id){
+  const c = sampleCourses.find(s=>s.id===id);
+  if(!c) return;
+  alert(`${c.title}\n\n내용 요약:\n- 핵심 실습 위주\n- 실무에서 바로 쓸 수 있는 템플릿 제공\n\n수강료: ₩${numberWithCommas(c.price)}`);
+}
+
+/* ---------------------------
+   UI helpers: modals, toasts
+   ---------------------------*/
+function toast(msg){
+  const t = document.createElement('div');
+  t.style.position='fixed';
+  t.style.right='20px';
+  t.style.bottom='20px';
+  t.style.background='linear-gradient(90deg,#0b74de,#0b9df0)';
+  t.style.color='white';
+  t.style.padding='12px 16px';
+  t.style.borderRadius='10px';
+  t.style.boxShadow='0 8px 24px rgba(11,116,222,0.18)';
+  t.style.zIndex=9999;
+  t.innerText = msg;
+  document.body.appendChild(t);
+  setTimeout(()=> t.style.opacity='0.0',2200);
+  setTimeout(()=> t.remove(),2600);
+}
+
+/* Quick UI actions */
+function openMatchModal(){ document.getElementById('major').focus(); }
+function openAddPortfolio(){
+  const title = prompt('포트폴리오 항목 제목을 입력하세요','프로젝트 제목');
+  if(!title) return;
+  const role = prompt('역할/기술을 입력하세요','디자인, PPT');
+  const dur = prompt('기간을 입력하세요','3일');
+  const earn = Number(prompt('성과(금액)를 입력하세요','80000')) || 0;
+  const item = {id:Date.now(), title, role, duration:dur, earnings:earn, date:new Date().toLocaleDateString()};
+  userProfile.portfolio.push(item);
+  renderPortfolio();
+  updateDashboard();
+  toast('포트폴리오가 추가되었습니다.');
+}
+function openCourseDetail(){ alert('교육 목록이 더 필요하면 추가로 만들어 드릴게요.'); }
+
+/* helper: sample profile loader */
+function loadSampleProfile(){
+  userProfile = {
+    name:"나현",
+    major: document.getElementById('major').value || "디자인",
+    skills: (document.getElementById('skillsInput').value || "PPT,포토샵").split(',').map(s=>s.trim()).filter(Boolean),
+    hoursPerWeek: Number(document.getElementById('hours').value || 20),
+    region: document.getElementById('region').value || "통영",
+    portfolio: [],
+    subscription: {active:false, plan:"none", monthly:0}
+  };
+  init();
+  toast('프로필이 로드되었습니다.');
+}
+
+/* search */
+function quickSearch(){
+  const q = document.getElementById('globalSearch').value.trim().toLowerCase();
+  if(!q){ toast('검색어를 입력하세요.'); return; }
+  const found = sampleJobs.filter(j => (j.title + ' ' + j.skills.join(' ') + ' ' + j.region).toLowerCase().includes(q));
+  if(found.length===0){ document.getElementById('recommendations').innerHTML='<div class="hint">검색 결과가 없습니다.</div>'; return; }
+  renderRecommendations(found);
+}
+
+/* util */
+function numberWithCommas(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+/* tiny helpers for demo */
+function openCourseDetail(){ alert('교육 상세은 관리자 페이지에서 관리됩니다. (데모)'); }
+
+/* update dashboard */
+function updateDashboard(){
+  document.getElementById('portfolioCount').innerText = userProfile.portfolio.length;
+  const est = estimateMonthlyEarnings();
+  document.getElementById('monthEarnings').innerText = est?`₩${numberWithCommas(est)}`:'₩0';
+  document.getElementById('activeJobs').innerText = Math.max(1, Math.min(6, Math.floor(userProfile.hoursPerWeek/6)));
+  document.getElementById('alerts').innerText = userProfile.subscription.active ? '구독 활성화: 소득안전장치 적용중' : '구독 미가입 상태';
+}
+
+/* small niceties */
+function acceptJobById(id){
+  acceptJob(id);
+}
+
+/* initial boot */
+init();
+
+/* expose some functions for inline onclick (simple demo) */
+window.runMatch = runMatch;
+window.openMatchModal = openMatchModal;
+window.openAddPortfolio = openAddPortfolio;
+window.saveToPortfolio = function(job){ saveToPortfolio(job); };
+window.acceptJob = acceptJob;
+window.subscribePlan = subscribePlan;
+window.simulatePayout = simulatePayout;
+window.calcEarnings = calcEarnings;
+window.loadSampleProfile = loadSampleProfile;
+window.quickSearch = quickSearch;
+window.exportPortfolio = exportPortfolio;
+window.previewCourse = previewCourse;
+window.buyCourse = buyCourse;
+</script>
+</body>
+</html>
